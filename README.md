@@ -1,14 +1,31 @@
 # UEFI-Diff
 
-> **Status:** Early Scaffold / Planning
+> **Status:** v0.1.0 Working CLI (Pure Python 3.12 stdlib, zero external dependencies)
 
-Compare two BIOS/UEFI firmware images (`.bin`, `.rom`, `.cap`) to highlight **changed DXE drivers, NVRAM variables, Secure Boot certs, and Intel ME/IFWI regions** between vendor updates or SPI dumps.
+Pure-Python BIOS/UEFI firmware image comparison CLI for comparing two `.bin`, `.rom`, or `.cap` images by 4 KB chunk hashes, Shannon entropy delta, UEFI/PE32+ signatures, and ASCII string diffs.
 
-## Planned Features
+## Features (v0.1.0)
 
-- Structural parsing via `uefi-firmware-parser`
-- Side-by-side diff of volumes, DXE modules, and GUIDs
-- Security flag summary (`sbverify`, Secure Boot keys, unsigned modules)
-- Clean HTML / Markdown diff report
+- **4 KB chunk hashing:** Identifies unchanged, modified, added, and removed chunks with SHA-256 and byte offsets
+- **Entropy delta:** Overall and per-chunk Shannon entropy delta to spotlight newly encrypted/compressed regions
+- **Firmware signatures:** Detects `_FVH` Firmware Volume headers, PE32/PE32+ executables, Intel Flash Descriptor (`0x0FF0A55A`), and well-known UEFI GUIDs
+- **ASCII string diff:** Highlights added and removed printable strings between images
+- **Output formats:** Human-readable text or structured JSON (`--format json`)
+
+## Usage
+
+```bash
+# Compare two BIOS/UEFI images
+python -m src.main diff old_bios.bin new_bios.bin
+
+# Save JSON diff report
+python -m src.main diff old_bios.bin new_bios.bin --format json -o diff.json
+```
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
 
 > **Authorized Use Only:** Intended for auditing BIOS/UEFI images on hardware you own or are authorized to inspect.
